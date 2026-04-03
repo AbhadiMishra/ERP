@@ -27,7 +27,6 @@ export default function Signup() {
     // const [error, setError] = useState("");
     // const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
-    const [type_, setType] = "text";
 
     const handleChange = (e) => {
         e.stopPropagation();
@@ -44,21 +43,10 @@ export default function Signup() {
             return;
         }
 
-        if (form.type === "employee" && !form.department) {
-            // setError("Department is required for employee");
-            toast.error("Department is required for employee", {
-                toastId: "DeptEmpty",
-            });
-            return;
-        }
-
         try {
             setLoading(true);
             // setError("");
             // setSuccess("");
-
-            const db = "schoolDB";
-            const collection = form.type === "employee" ? "users" : "students";
 
             const payload =
                 form.type === "employee"
@@ -70,7 +58,7 @@ export default function Signup() {
                           dob: form.DOB,
                       };
 
-            const res = await fetch(`${BASE_URL}/${db}/${collection}`, {
+            const res = await fetch(`/api/signup`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
@@ -107,26 +95,6 @@ export default function Signup() {
 
             <Box component='form' onSubmit={handleSubmit} noValidate>
                 <Stack spacing={2}>
-                    {/* TYPE */}
-                    <FormControl>
-                        <RadioGroup
-                            row
-                            name='type'
-                            value={form.type}
-                            onChange={handleChange}>
-                            <FormControlLabel
-                                value='employee'
-                                control={<Radio />}
-                                label='Employee'
-                            />
-                            <FormControlLabel
-                                value='student'
-                                control={<Radio />}
-                                label='Student'
-                            />
-                        </RadioGroup>
-                    </FormControl>
-
                     {/* USERNAME */}
                     <TextField
                         label='Username'
@@ -163,11 +131,16 @@ export default function Signup() {
                         name='DOB'
                         value={form.DOB || ""}
                         onChange={handleChange}
-                        InputLabelProps={{ shrink: true }}
+                        slotProps={{
+                            htmlInput: {
+                                max: new Date().toISOString().split("T")[0],
+                            },
+                            inputLabel: { shrink: true },
+                        }}
                         fullWidth
                     />
 
-                    {/* DEPARTMENT */}
+                    {/* DEPARTMENT
                     {form.type === "employee" && (
                         <TextField
                             label='Department'
@@ -176,7 +149,7 @@ export default function Signup() {
                             onChange={handleChange}
                             fullWidth
                         />
-                    )}
+                    )} */}
 
                     {/* ERROR / SUCCESS */}
                     {/* {error && (
