@@ -1,148 +1,133 @@
-import { useState } from "react";
 import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  MenuItem,
-  Stack,
+    Drawer,
+    Box,
+    Typography,
+    TextField,
+    Button,
+    Stack,
+    MenuItem,
 } from "@mui/material";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { userAPI } from "../../api_gateway/api.js";
 
-const BASE_URL = "http://localhost:3000/api";
+export default function EditDrawer({ open, onClose, employee }) {
+    const queryClient = useQueryClient();
 
-export default function DeleteUpdate() {
-  const [form, setForm] = useState({
-    collection: "users",
-    email: "",
-    department: "",
-  });
+    const [form, setForm] = useState({
+        id: "",
+        experienceYears: "",
+        educationLevel: "",
+        location: "",
+        salary: "",
+    });
 
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+    const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleUpdate = async () => {
-    try {
-      setError("");
-      setMessage("");
-
-      const res = await fetch(
-        `${BASE_URL}/schoolDB/${form.collection}/${form.email}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ department: form.department }),
+    // 🔹 Prefill when drawer opens
+    useEffect(() => {
+        if (employee) {
+            setForm({
+                id: employee._id,
+                experienceYears: employee.Experience_Years || "",
+                educationLevel: employee.Education_Level || "",
+                location: employee.Location || "",
+                salary: employee.Salary || "",
+            });
         }
-      );
+    }, [employee]);
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+    const handleChange = (e) => {
+        setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    };
 
-      setMessage("Record updated successfully");
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+    // ✅ UPDATE MUTATION
+    const updateMutation = useMutation({
+        mutationFn: ({ id, data }) => userAPI.update(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries(["users"]);
+            onClose();
+        },
+        onError: (err) => {
+            setError(err || "Update failed");
+        },
+    });
 
-  const handleDelete = async () => {
-    try {
-      setError("");
-      setMessage("");
+    const handleUpdate = () => {
+        if (!form.id) {
+            setError("Invalid employee");
+            return;
+        }
 
-      const res = await fetch(
-        `${BASE_URL}/schoolDB/${form.collection}/${form.email}`,
-        { method: "DELETE" }
-      );
+        updateMutation.mutate({
+            id: form.id,
+            data: {
+                experienceYears: Number(form.experienceYears),
+                educationLevel: form.educationLevel,
+                location: form.location,
+                salary: Number(form.salary),
+            },
+        });
+    };
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+    return (
+        <Drawer anchor='right' open={open} onClose={onClose}>
+            <Box sx={{ width: 350, p: 3 }}>
+                <Typography variant='h6' mb={2}>
+                    Edit Employee
+                </Typography>
 
-      setMessage("Record deleted successfully");
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+                <Stack spacing={2}>
+                    <TextField
+                        label='Experience'
+                        name='experienceYears'
+                        value={form.experienceYears}
+                        onChange={handleChange}
+                        type='number'
+                        fullWidth
+                    />
 
-  return (
-    <Box
-      sx={{
-        width: "100%",
-        maxWidth: 420,
-        mx: "auto",
-      }}
-    >
-      <Typography variant="h5" fontWeight={600} mb={3}>
-        Update / Delete Record
-      </Typography>
+                    <TextField
+                        select
+                        label='Education'
+                        name='educationLevel'
+                        value={form.educationLevel}
+                        onChange={handleChange}
+                        fullWidth>
+                        <MenuItem value='High School'>High School</MenuItem>
+                        <MenuItem value='Diploma'>Diploma</MenuItem>
+                        <MenuItem value='Bachelor'>Bachelor</MenuItem>
+                        <MenuItem value='Master'>Master</MenuItem>
+                        <MenuItem value='PhD'>PhD</MenuItem>
+                    </TextField>
 
-      <Stack spacing={2}>
-        {/* COLLECTION */}
-        <TextField
-          select
-          label="User Type"
-          name="collection"
-          value={form.collection}
-          onChange={handleChange}
-          fullWidth
-        >
-          <MenuItem value="users">Employee</MenuItem>
-          <MenuItem value="students">Student</MenuItem>
-        </TextField>
+                    <TextField
+                        label='Location'
+                        name='location'
+                        value={form.location}
+                        onChange={handleChange}
+                        fullWidth
+                    />
 
-        {/* USER ID */}
-        <TextField
-          label="Email"
-          name="email"
-          value={form.email}
-          onChange={handleChange}
-          fullWidth
-        />
+                    <TextField
+                        label='Salary'
+                        name='salary'
+                        type='number'
+                        value={form.salary}
+                        onChange={handleChange}
+                        fullWidth
+                    />
 
-        {/* DEPARTMENT */}
-        <TextField
-          label="New Department (Update only)"
-          name="department"
-          value={form.department}
-          onChange={handleChange}
-          fullWidth
-        />
+                    {error && <Typography color='error'>{error}</Typography>}
 
-        {/* ERROR / SUCCESS */}
-        {error && (
-          <Typography color="error" variant="body2">
-            {error}
-          </Typography>
-        )}
-
-        {message && (
-          <Typography color="success.main" variant="body2">
-            {message}
-          </Typography>
-        )}
-
-        {/* ACTION BUTTONS */}
-        <Stack direction="row" spacing={2}>
-          <Button
-            variant="contained"
-            onClick={handleUpdate}
-            disabled={!form.email}
-          >
-            Update
-          </Button>
-
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleDelete}
-            disabled={!form.email}
-          >
-            Delete
-          </Button>
-        </Stack>
-      </Stack>
-    </Box>
-  );
+                    <Button
+                        variant='contained'
+                        onClick={handleUpdate}
+                        disabled={updateMutation.isPending}>
+                        {updateMutation.isPending ? "Updating..." : "Update"}
+                    </Button>
+                </Stack>
+            </Box>
+        </Drawer>
+    );
 }

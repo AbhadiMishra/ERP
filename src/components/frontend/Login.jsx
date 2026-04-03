@@ -1,72 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    Box,
-    Button,
-    TextField,
-    Typography,
-    Radio,
-    RadioGroup,
-    FormControlLabel,
-    FormControl,
-    Stack,
-} from "@mui/material";
+import { Box, Button, TextField, Typography, Stack } from "@mui/material";
 import { toast } from "react-toastify";
-
-const BASE_URL = "http://localhost:3000/api";
+import { authAPI } from "../api";
+import { login, logout } from "../reduxStore/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { validate } from "./Validators.js";
 
 export default function Login() {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+    const isAuth = useSelector((state) => state.auth.isAuthenticated);
 
-    const [form, setForm] = useState({
-        loginType: "employee",
-        email: "",
-        password: "",
-        department: "",
-    });
-
+    const [form, setForm] = useState({ email: "", password: "" });
     const [errors, setErrors] = useState({});
     const [serverError, setServerError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    /* ---------------- VALIDATION ---------------- */
-
-    const validate = () => {
-        const newErrors = {};
-
-        if (!form.email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-            newErrors.email = "Invalid email format";
-            toast.error("Invalid email format");
-        }
-
-        if (!form.password) {
-            newErrors.password = "Password is required";
-        } else if (form.password.length < 6) {
-            newErrors.password = "Password must be at least 6 characters";
-        }
-
-        if (form.loginType === "employee" && !form.department.trim()) {
-            newErrors.department = "Department is required";
-        }
-
-        return newErrors;
-    };
-
     /* ---------------- HANDLERS ---------------- */
 
     const handleChange = (e) => {
-      setErrors({})
-        const { name, value } = e.target;
+        const { name, value } = e.target; // Fixed: was using name before defining it
+        setErrors((prev) => ({ ...prev, [name]: null }));
         setForm((prev) => ({ ...prev, [name]: value }));
-        
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const validationErrors = validate();
+        const validationErrors = validate(form);
         setErrors(validationErrors);
         if (Object.keys(validationErrors).length !== 0) return;
 
@@ -74,33 +36,39 @@ export default function Login() {
             setLoading(true);
             setServerError("");
 
-            const db = "schoolDB";
-            const collection =
-                form.loginType === "employee" ? "users" : "students";
+            // Note: Assuming authAPI is an axios instance with a baseURL
+            const response = await authAPI.post(`/api/login`, {
+                email: form.email,
+                password: form.password,
+            });
 
-            const response = await fetch(
-                `${BASE_URL}/${db}/${collection}/login`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        email: form.email,
-                        password: form.password,
-                    }),
-                },
+            // If using your authSlice, we pass the user and role from the response
+            dispatch(
+                login({
+                    user: response.data.user,
+                    role: response.data.user?.role, // Added role mapping
+                }),
             );
 
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || "Login failed");
-            toast.success("Login Success");
+            toast.success("Welcome back!");
             navigate("/dashboard");
         } catch (err) {
-            setServerError(err.message);
-            toast.error(err.message)
+            // Updated error handling to safely access nested properties
+            const message =
+                err.response?.data?.message || err.message || "Login failed";
+            setServerError(message);
+            toast.error(message);
         } finally {
             setLoading(false);
         }
     };
+
+    // Redirect if already logged in, rather than logging them out automatically
+    useEffect(() => {
+        if (isAuth) {
+            navigate("/dashboard");
+        }
+    }, [isAuth, navigate]);
 
     /* ---------------- UI ---------------- */
 
@@ -112,31 +80,11 @@ export default function Login() {
 
             <Typography variant='h6'>Sign in to Edunext ERP</Typography>
             <Typography variant='body2' color='text.secondary' mb={3}>
-                Enter your credentials to continue
+                Enter your Admin credentials to continue
             </Typography>
+
             <Box component='form' onSubmit={handleSubmit} noValidate>
                 <Stack spacing={2}>
-                    {/* LOGIN TYPE */}
-                    <FormControl>
-                        <RadioGroup
-                            row
-                            name='loginType'
-                            value={form.loginType}
-                            onChange={handleChange}>
-                            <FormControlLabel
-                                value='employee'
-                                control={<Radio />}
-                                label='Employee'
-                            />
-                            <FormControlLabel
-                                value='student'
-                                control={<Radio />}
-                                label='Student'
-                            />
-                        </RadioGroup>
-                    </FormControl>
-
-                    {/* EMAIL */}
                     <TextField
                         label='Email ID'
                         name='email'
@@ -147,7 +95,6 @@ export default function Login() {
                         fullWidth
                     />
 
-                    {/* PASSWORD */}
                     <TextField
                         label='Password'
                         type='password'
@@ -159,26 +106,12 @@ export default function Login() {
                         fullWidth
                     />
 
-                    {/* DEPARTMENT */}
-                    {form.loginType === "employee" && (
-                        <TextField
-                            label='Department'
-                            name='department'
-                            value={form.department}
-                            onChange={handleChange}
-                            error={!!errors.department}
-                            helperText={errors.department}
-                            fullWidth
-                        />
-                    )}
-
                     {serverError && (
                         <Typography color='error' variant='body2'>
                             {serverError}
                         </Typography>
                     )}
 
-                    {/* FORGOT */}
                     <Button
                         variant='text'
                         size='small'
@@ -187,7 +120,6 @@ export default function Login() {
                         Forgot Password?
                     </Button>
 
-                    {/* SUBMIT */}
                     <Button
                         type='submit'
                         variant='contained'
@@ -195,20 +127,6 @@ export default function Login() {
                         disabled={loading}>
                         {loading ? "Signing in..." : "Sign in"}
                     </Button>
-
-                    {/* EXTRA LINKS */}
-                    <Stack direction='row' spacing={2} justifyContent='center'>
-                        <Button
-                            variant='text'
-                            onClick={() => navigate("/signup")}>
-                            Create Account
-                        </Button>
-                        <Button
-                            variant='text'
-                            onClick={() => navigate("/manage")}>
-                            Update / Delete
-                        </Button>
-                    </Stack>
                 </Stack>
             </Box>
         </Box>
