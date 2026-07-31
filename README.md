@@ -1,16 +1,212 @@
-# React + Vite
+# ERP Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack **Enterprise Resource Planning (ERP)** platform built using the **MERN Stack**. The application centralizes business operations through secure authentication, reusable dashboard components, RESTful APIs, and scalable architecture.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 📖 Overview
 
-## React Compiler
+The ERP Management System provides an integrated platform for managing business operations through a responsive web dashboard.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The project follows a modular architecture where the React frontend communicates with a Node.js backend via REST APIs. Authentication, authorization, dashboard management, and reusable data components are separated into dedicated layers to improve maintainability and scalability.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🚀 Features
+
+- JWT Authentication
+- Protected Routes
+- Role-Based Authorization
+- Dashboard Analytics
+- Dynamic Data Tables
+- CRUD Operations
+- Password Recovery (OTP)
+- Redux State Management
+- Axios API Layer
+- Centralized Error Handling
+- Responsive Design
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart TD
+
+subgraph Client
+React["React Frontend"]
+Redux["Redux Store"]
+Protected["Protected Routes"]
+Axios["Axios API"]
+end
+
+subgraph Server
+Express["Express Server"]
+Controllers["Controllers"]
+Services["Services"]
+Models["MongoDB Models"]
+end
+
+Database[(MongoDB)]
+
+React --> Redux
+React --> Protected
+React --> Axios
+
+Axios --> Express
+Express --> Controllers
+Controllers --> Services
+Services --> Models
+Models --> Database
+```
+
+---
+
+## 🧩 Project Structure
+
+```
+ERP
+│
+├── Frontend
+│   ├── React
+│   ├── Redux
+│   ├── Components
+│   ├── Dashboard
+│   ├── Protected Routes
+│   └── API Gateway
+│
+├── Backend
+│   ├── Routes
+│   ├── Controllers
+│   ├── Services
+│   ├── Models
+│   ├── Middleware
+│   └── Utilities
+│
+└── MongoDB
+```
+
+---
+
+## ⚙ Tech Stack
+
+### Frontend
+
+- React
+- Redux
+- Axios
+- Vite
+- CSS
+
+### Backend
+
+- Node.js
+- Express.js
+- MongoDB
+- JWT Authentication
+
+### Database
+
+- MongoDB
+
+---
+
+## 🔄 Request Flow
+
+```
+Browser
+
+↓
+
+React Application
+
+↓
+
+Protected Route
+
+↓
+
+Axios API Gateway
+
+↓
+
+Express Router
+
+↓
+
+Controller
+
+↓
+
+Service Layer
+
+↓
+
+MongoDB
+
+↓
+
+Response
+
+↓
+
+React Dashboard
+```
+
+---
+
+## 📂 Core Modules
+
+### Frontend
+
+- Dashboard
+- Authentication
+- Protected Routes
+- Redux Store
+- Shared Data Table
+- API Gateway
+- Error Boundary
+
+### Backend
+
+- Authentication
+- User Management
+- OTP Recovery
+- CRUD APIs
+- Middleware
+- Error Handling
+- Service Layer
+
+---
+
+## 📈 Highlights
+
+- Modular MERN Architecture
+- Service Layer Pattern
+- Reusable Components
+- Secure Authentication
+- Enterprise Dashboard
+- RESTful API Design
+- Clean Separation of Concerns
+
+---
+
+## 🚧 Future Improvements
+
+- WebSocket Notifications
+- Advanced Role Management
+- Docker Deployment
+- CI/CD Pipeline
+- Reporting Module
+- Audit Logs
+- Analytics Dashboard
+
+---
+
+## 👨‍💻 Author
+
+**Abhinav Mishra**
+
+Python Developer • AI/ML Engineer • Full Stack Developer
+
+GitHub: https://github.com/abhadimishra
